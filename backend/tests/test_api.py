@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+from routers.modules import get_modules_data
 from main import app
 
 client = TestClient(app)
@@ -89,3 +90,17 @@ def test_quiz_hides_correct_answers():
 
     for question in questions:
         assert "correct_answer" not in question
+
+def test_get_empty_modules():
+    def override_modules_data():
+        return []
+
+    app.dependency_overrides[get_modules_data] = override_modules_data
+
+    try:
+        response = client.get("/api/modules/")
+
+        assert response.status_code == 200
+        assert response.json() == []
+    finally:
+        app.dependency_overrides.pop(get_modules_data)
