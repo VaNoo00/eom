@@ -13,3 +13,8 @@ class Quiz(BaseModel):
     module_id: int
     title: str
     questions: list[QuizQuestion]
+
+class QuizSummary(BaseModel):
+    id: int
+    module_id: int
+    title: str

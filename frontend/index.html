@@ -1,110 +1,154 @@
-
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ЭОМ — Электронный обучающий модуль</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 60px auto;
-            padding: 20px;
-            text-align: center;
-            background-color: #f5f7fa;
-        }
+    <title>ЭОМ — Образовательная платформа</title>
 
-        h1 {
-            color: #26354a;
-        }
-
-        button {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 6px;
-            background-color: #2563eb;
-            color: white;
-            cursor: pointer;
-        }
-
-        button:disabled {
-            opacity: 0.6;
-            cursor: wait;
-        }
-
-        #status {
-            margin-top: 20px;
-            padding: 12px;
-            border-radius: 6px;
-            background-color: #e5e7eb;
-        }
-
-        #status.success {
-            background-color: #dcfce7;
-            color: #166534;
-        }
-
-        #status.error {
-            background-color: #fee2e2;
-            color: #991b1b;
-        }
-
-        #status.pending {
-            background-color: #fef3c7;
-            color: #92400e;
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 
 <body>
-    <h1>Электронный обучающий модуль</h1>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo">Э</div>
 
-    <p>Добро пожаловать в ЭОМ!</p>
+            <div>
+                <strong>ЭОМ</strong>
+                <small>Учебная платформа</small>
+            </div>
+        </div>
 
-    <p>Проверка соединения с сервером:</p>
+        <div class="nav-label">ОБУЧЕНИЕ</div>
 
-    <button id="check-button">Проверить сервер</button>
+        <nav class="navigation">
+            <a href="#/" class="nav-item active">
+                Каталог модулей
+            </a>
+        </nav>
 
-    <p id="status" aria-live="polite">Ожидание проверки...</p>
+        <div class="nav-label">РАЗРАБОТЧИКАМ</div>
 
-    <script>
-        const checkButton = document.getElementById("check-button");
-        const statusElement = document.getElementById("status");
+        <nav class="navigation">
+            <a href="/docs" class="nav-item" target="_blank"
+               rel="noopener">
+                Документация API
+            </a>
+        </nav>
 
-        checkButton.addEventListener("click", async () => {
-            statusElement.textContent = "Проверяем соединение...";
-            statusElement.className = "pending";
-            checkButton.disabled = true;
+        <div class="sidebar-footer">
+            <button id="theme-toggle" class="theme-button">
+                Сменить тему
+            </button>
 
-            try {
-                const response = await fetch("/api/health");
+            <div class="server-status" role="status">
+                <span id="status-dot" class="status-dot"></span>
+                <span id="server-status">Проверка сервера...</span>
+            </div>
+        </div>
+    </aside>
 
-                if (!response.ok) {
-                    throw new Error("HTTP ошибка: " + response.status);
-                }
+    <main class="main">
+        <header id="breadcrumbs" class="topbar">
+            Обучение / Каталог модулей
+        </header>
 
-                const data = await response.json();
+        <section id="catalog-page" class="content">
+            <div class="eyebrow">ОБРАЗОВАТЕЛЬНАЯ ПЛАТФОРМА</div>
 
-                if (data.status === "healthy") {
-                    statusElement.textContent = "Сервер работает корректно!";
-                    statusElement.className = "success";
-                } else {
-                    statusElement.textContent =
-                        "Неожиданный статус сервера: " + data.status;
-                    statusElement.className = "error";
-                }
+            <h1>Учебные модули</h1>
 
-            } catch (error) {
-                statusElement.textContent =
-                    "Ошибка соединения: " + error.message;
-                statusElement.className = "error";
+            <p class="subtitle">
+                Изучайте архитектуру приложений,
+                REST API и разработку на FastAPI.
+            </p>
 
-            } finally {
-                checkButton.disabled = false;
-            }
-        });
-    </script>
+            <div class="section-header">
+                <h2>Каталог</h2>
+                <span id="modules-count"></span>
+            </div>
+
+            <div id="modules-container" class="modules-grid">
+                <p>Загрузка модулей...</p>
+            </div>
+        </section>
+        <section id="module-page" class="content" hidden>
+
+            <a href="#/" class="back-link">
+                ← Все модули
+            </a>
+
+            <div id="module-details"></div>
+
+            <div class="section-header">
+                <h2>Содержание модуля</h2>
+                <span id="lessons-count"></span>
+            </div>
+
+            <div id="lessons-container" class="lessons-list">
+                <p>Загрузка уроков...</p>
+            </div>
+            <div id="module-quizzes-section" class="module-quizzes" hidden>
+
+                <div class="section-header">
+                    <h2>Проверка знаний</h2>
+                </div>
+
+                <div id="module-quizzes-container" class="lessons-list">
+                </div>
+
+            </div>
+
+        </section>
+        <section id="lesson-page" class="content" hidden>
+            <a id="lesson-back-link" href="#/" class="back-link">
+                ← Вернуться к модулю
+            </a>
+
+            <div class="lesson-progress">
+                <span id="lesson-position" class="eyebrow"></span>
+
+                <progress
+                    id="lesson-progress-bar"
+                    class="progress-bar"
+                    value="0"
+                    max="100"
+                    aria-label="Позиция урока в модуле">
+                </progress>
+            </div>
+
+            <div id="lesson-details"></div>
+
+            <div class="lesson-navigation">
+                <a id="previous-lesson" class="lesson-nav-button" hidden>
+                    ← Предыдущий урок
+                </a>
+
+                <a id="next-lesson"
+                class="lesson-nav-button primary-button" hidden>
+                    Следующий урок →
+                </a>
+            </div>
+
+        </section>
+        <section id="quiz-page" class="content" hidden>
+
+            <a id="quiz-back-link" href="#/" class="back-link">
+                ← Все модули
+            </a>
+
+            <div class="eyebrow">
+                ПРОВЕРКА ЗНАНИЙ
+            </div>
+
+            <div id="quiz-details">
+                <p>Загрузка теста...</p>
+            </div>
+
+        </section>
+    </main>
+
+    <script type="module" src="/assets/js/app.js"></script>
 </body>
 </html>
