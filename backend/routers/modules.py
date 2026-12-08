@@ -1,9 +1,10 @@
-import json
 from pathlib import Path
+
 from fastapi import APIRouter, HTTPException
-from fastapi import APIRouter
-from schemas.lesson import Lesson
 from schemas.module import Module
+from schemas.lesson import Lesson
+from utils.json_loader import load_json
+
 
 router = APIRouter(
     prefix="/api/modules",
@@ -16,28 +17,26 @@ DATA_FILE = BASE_DIR / "data" / "modules.json"
 
 @router.get("/", response_model=list[Module])
 def get_modules():
-    with open(DATA_FILE, "r", encoding="utf-8") as file:
-        modules = json.load(file)
-
-    return modules
+    return load_json(DATA_FILE)
 
 
 @router.get("/{module_id}", response_model=Module)
 def get_module(module_id: int):
-    with open(DATA_FILE, "r", encoding="utf-8") as file:
-        modules = json.load(file)
+    modules = load_json(DATA_FILE)
 
     for module in modules:
         if module["id"] == module_id:
             return module
 
-    raise HTTPException(status_code=404, detail="Module not found")
+    raise HTTPException(
+        status_code=404,
+        detail="Module not found"
+    )
 
 
 @router.get("/{module_id}/lessons", response_model=list[Lesson])
 def get_module_lessons(module_id: int):
-    with open(DATA_FILE, "r", encoding="utf-8") as file:
-        modules = json.load(file)
+    modules = load_json(DATA_FILE)
 
     module_exists = False
 
@@ -52,8 +51,7 @@ def get_module_lessons(module_id: int):
             detail="Module not found"
         )
 
-    with open(DATA_FILE.parent / "lessons.json", "r", encoding="utf-8") as file:
-        lessons = json.load(file)
+    lessons = load_json(DATA_FILE.parent / "lessons.json")
 
     module_lessons = []
 

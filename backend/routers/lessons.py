@@ -1,9 +1,9 @@
-
-import json
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 from schemas.lesson import Lesson
+from utils.json_loader import load_json
+
 
 router = APIRouter(
     prefix="/api/lessons",
@@ -16,8 +16,7 @@ DATA_FILE = BASE_DIR / "data" / "lessons.json"
 
 @router.get("/{lesson_id}", response_model=Lesson)
 def get_lesson(lesson_id: int):
-    with open(DATA_FILE, "r", encoding="utf-8") as file:
-        lessons = json.load(file)
+    lessons = load_json(DATA_FILE)
 
     for lesson in lessons:
         if lesson["id"] == lesson_id:

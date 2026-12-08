@@ -1,9 +1,9 @@
-
-import json
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 from schemas.quiz import Quiz
+from utils.json_loader import load_json
+
 
 router = APIRouter(
     prefix="/api/quizzes",
@@ -16,8 +16,7 @@ DATA_FILE = BASE_DIR / "data" / "quizzes.json"
 
 @router.get("/{quiz_id}", response_model=Quiz)
 def get_quiz(quiz_id: int):
-    with open(DATA_FILE, "r", encoding="utf-8") as file:
-        quizzes = json.load(file)
+    quizzes = load_json(DATA_FILE)
 
     for quiz in quizzes:
         if quiz["id"] == quiz_id:
