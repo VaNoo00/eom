@@ -4,16 +4,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ЭОМ — Проверка соединения</title>
+    <title>ЭОМ — Электронный обучающий модуль</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 60px auto;
+            padding: 20px;
+            text-align: center;
+            background-color: #f5f7fa;
+        }
+
+        h1 {
+            color: #26354a;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            background-color: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        #status {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 6px;
+            background-color: #e5e7eb;
+        }
+
+        #status.success {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        #status.error {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        #status.pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+    </style>
 </head>
+
 <body>
     <h1>Электронный обучающий модуль</h1>
+
+    <p>Добро пожаловать в ЭОМ!</p>
 
     <p>Проверка соединения с сервером:</p>
 
     <button id="check-button">Проверить сервер</button>
 
-    <p id="status">Ожидание проверки...</p>
+    <p id="status" aria-live="polite">Ожидание проверки...</p>
 
     <script>
         const checkButton = document.getElementById("check-button");
@@ -21,20 +75,34 @@
 
         checkButton.addEventListener("click", async () => {
             statusElement.textContent = "Проверяем соединение...";
+            statusElement.className = "pending";
+            checkButton.disabled = true;
 
             try {
-                const response = await fetch(
-                    "http://localhost:8000/api/health"
-                );
+                const response = await fetch("/api/health");
+
+                if (!response.ok) {
+                    throw new Error("HTTP ошибка: " + response.status);
+                }
 
                 const data = await response.json();
 
-                statusElement.textContent =
-                    "Состояние сервера: " + data.status;
+                if (data.status === "healthy") {
+                    statusElement.textContent = "Сервер работает корректно!";
+                    statusElement.className = "success";
+                } else {
+                    statusElement.textContent =
+                        "Неожиданный статус сервера: " + data.status;
+                    statusElement.className = "error";
+                }
 
             } catch (error) {
                 statusElement.textContent =
                     "Ошибка соединения: " + error.message;
+                statusElement.className = "error";
+
+            } finally {
+                checkButton.disabled = false;
             }
         });
     </script>

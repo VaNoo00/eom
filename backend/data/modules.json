@@ -1,0 +1,20 @@
+[
+    {
+        "id": 1,
+        "title": "Основы клиент-серверной архитектуры",
+        "description": "Знакомство с клиент-серверной моделью взаимодействия.",
+        "lessons_count": 3
+    },
+    {
+        "id": 2,
+        "title": "Основы REST API",
+        "description": "Изучение принципов REST API и HTTP-запросов.",
+        "lessons_count": 3
+    },
+    {
+        "id": 3,
+        "title": "Разработка на FastAPI",
+        "description": "Знакомство с FastAPI, маршрутами и обработкой запросов.",
+        "lessons_count": 3
+    }
+]
